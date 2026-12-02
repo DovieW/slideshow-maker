@@ -118,6 +118,10 @@ jobs:
             [ -n "$api_url" ] || continue
             [ -n "$name" ] || continue
 
+            case "$name" in
+              slideshow-online.html|slideshow-offline.html|slideshow-engine-source.tar.gz) continue ;;
+            esac
+
             stem="$name"
             if [[ "$name" == *.* ]]; then
               stem="${name%.*}"

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Slideshow Maker</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { box-sizing: border-box; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { line-height: 1.2; }
+    form, label { display: grid; gap: .5rem; }
+    form { gap: 1rem; }
+    input, button { font: inherit; }
+    input { max-width: 100%; }
+    input[type=number] { width: 8rem; }
+    button { padding: .4rem .8rem; }
+    #status { overflow-wrap: anywhere; }
+    footer { margin-top: 2rem; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Slideshow Maker</h1>
+    <p>Turn a video into still frames while keeping its audio. Your video stays on this device.</p>
+    <p>BUILD_MODE_DESCRIPTION</p>
+    <form id="converter">
+      <label>Video <input id="video" type="file" accept="video/*,.mkv,.m4v,.mts" required></label>
+      <label>Milliseconds per slide <input id="interval" type="number" value="3000" min="1" max="2147483647" step="1" required></label>
+      <div>
+        <button id="create" type="submit">Create slideshow</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <a id="download" hidden>Download MP4</a>
+    <footer>Uses FFmpeg.wasm.
+      <a href="https://github.com/DovieW/slideshow-maker/releases">Engine source and license</a>
+    </footer>
+    <noscript>Enable JavaScript to convert a video.</noscript>
+  </main>
+
+  <script id="engine-js" type="application/octet-stream">BUILD_ENGINE_JS</script>
+  <script id="engine-wasm" type="application/octet-stream">BUILD_ENGINE_WASM</script>
+  <script>
+BUILD_APP
+  </script>
+</body>
+</html>
