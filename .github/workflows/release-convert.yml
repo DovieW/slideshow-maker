@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate configuration
         run: |
@@ -172,7 +172,7 @@ jobs:
 
       - name: Upload converted files as artifact (optional)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-converted-${{ github.run_id }}
           path: work/*_slideshow_*.mp4
