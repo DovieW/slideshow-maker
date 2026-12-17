@@ -6,41 +6,135 @@
   <meta name="referrer" content="no-referrer">
   <title>Slideshow Maker</title>
   <style>
-    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
-    body { margin: 0; }
-    main { box-sizing: border-box; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
-    h1 { line-height: 1.2; }
-    form, label { display: grid; gap: .5rem; }
-    form { gap: 1rem; }
-    input, button { font: inherit; }
-    input { max-width: 100%; }
-    input[type=number] { width: 8rem; }
-    button { padding: .4rem .8rem; }
-    #status { overflow-wrap: anywhere; }
-    footer { margin-top: 2rem; font-size: .875rem; }
+    :root {
+      color-scheme: light dark;
+      font: 100%/1.45 "Inter", system-ui, sans-serif;
+      --paper: light-dark(#f7f6f3, #1c1c1d);
+      --ink: light-dark(#212124, #f3f2ee);
+      --soft: light-dark(#5f5d59, #b5b2ae);
+      --line: light-dark(#d6d4ce, #454546);
+      --accent: light-dark(#9f4117, #f4b087);
+      --on-accent: light-dark(#fff, #281810);
+      accent-color: var(--accent);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    main { width: min(42rem, calc(100% - 2.5rem)); margin: clamp(2rem, 12vh, 8rem) auto; }
+    header { margin-bottom: 1.25rem; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2rem); line-height: 1.15; font-weight: 620; letter-spacing: -.045em; }
+    p { margin: 0; }
+    header p { margin-top: .35rem; color: var(--soft); font-size: .9375rem; }
+
+    /* A strip of film provides a fixed viewing area for the selected video. */
+    .film { background: #101012; color: #f5f4f1; border-radius: 5px; overflow: hidden; }
+    .film::before, .film::after {
+      content: ''; display: block; height: 1.1rem;
+      background: repeating-linear-gradient(to right, #626264 0 8px, transparent 8px 19px) 5px center / 100% 4px no-repeat;
+    }
+    .frame {
+      display: grid; place-items: center; position: relative; min-height: 11rem;
+      aspect-ratio: 2.9; background: #242426; border-inline: 1px solid #454547;
+      margin-inline: clamp(.75rem, 3vw, 1.6rem);
+    }
+    .picker { display: grid; justify-items: center; gap: .75rem; cursor: pointer; }
+    .picker strong { font-size: 1.15rem; font-weight: 550; letter-spacing: -.025em; }
+    .browse {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: .42rem .95rem; border-radius: 4px; background: #edece8; color: #212123;
+      font-size: .875rem; font-weight: 600;
+    }
+    #video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .frame:has(#video:focus-visible) .browse, .file-row label:has(:focus-visible), :is(button, a, #interval):focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px;
+    }
+    #drop-zone[data-dragging] .frame { box-shadow: inset 0 0 0 2px #f4b087; }
+    #preview { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; background: #101012; }
+    #preview-fallback { padding: 1rem; text-align: center; color: #d1d0cd; font-size: .9rem; }
+    .file-row { display: flex; align-items: center; gap: .75rem; padding-top: .6rem; font-size: .875rem; }
+    #video-detail { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .file-row label { position: relative; color: var(--soft); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; padding: .3rem 0; }
+
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem;
+      flex-wrap: wrap; padding: 1rem 0; border-bottom: 1px solid var(--line);
+    }
+    .interval, .actions { display: flex; align-items: center; gap: .5rem; }
+    .interval { font-size: .9375rem; }
+    input, button, .button { font: inherit; }
+    #interval {
+      width: 4.6rem; min-height: 2.5rem; padding: .35rem .45rem; text-align: center;
+      color: var(--ink); border: 1px solid var(--line); border-radius: 4px; background: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+    button, .button {
+      display: inline-flex; align-items: center; justify-content: center; padding: .55rem 1rem;
+      min-height: 2.6rem; border: 1px solid transparent; border-radius: 4px;
+      font-weight: 600; font-size: .9375rem; text-decoration: none; cursor: pointer;
+    }
+    .primary { background: var(--accent); color: var(--on-accent); }
+    .primary:disabled { background: var(--line); color: var(--soft); cursor: default; }
+    #cancel { background: transparent; color: var(--ink); border-color: var(--line); }
+    .feedback[data-state] { margin-top: .75rem; }
+    #status, #result-size { font-size: .875rem; overflow-wrap: anywhere; }
+    #result-size, footer { color: var(--soft); }
+    progress { width: 100%; height: .45rem; }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: .8rem; font-size: .8rem; }
+    footer a { color: inherit; text-underline-offset: .2em; }
+    @media (max-width: 30rem) {
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .actions > :first-child:not([hidden]), .actions .button { flex: 1; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>Slideshow Maker</h1>
-    <p>Turn a video into still frames while keeping its audio. Your video stays on this device.</p>
-    <p>BUILD_MODE_DESCRIPTION</p>
+    <header>
+      <h1>Slideshow Maker</h1>
+      <p>Sample frames from a video and keep its audio.</p>
+    </header>
     <form id="converter">
-      <label>Video <input id="video" type="file" accept="video/*,.mkv,.m4v,.mts" required></label>
-      <label>Milliseconds per slide <input id="interval" type="number" value="3000" min="1" max="2147483647" step="1" required></label>
-      <div>
-        <button id="create" type="submit">Create slideshow</button>
-        <button id="cancel" type="button" hidden>Cancel</button>
+      <div id="drop-zone">
+        <div class="film">
+          <div class="frame">
+            <label class="picker" id="picker" for="video">
+              <strong>Drop a video here</strong>
+              <span class="browse">Choose file</span>
+              <input id="video" type="file" accept="video/*,.mkv,.m4v,.mts" aria-label="Choose video file" required>
+            </label>
+            <video id="preview" controls playsinline preload="metadata" aria-label="Video preview" hidden></video>
+            <span id="preview-fallback" hidden>Preview unavailable for this file.</span>
+          </div>
+        </div>
+        <div class="file-row" id="file-row" hidden>
+          <span id="video-detail"></span>
+          <label id="change-file" for="video">Change file</label>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="interval">
+          <label for="interval">One frame every</label>
+          <input id="interval" type="number" inputmode="decimal" value="3" min="0.001" max="2147483.647" step="0.001" aria-describedby="unit" required>
+          <span id="unit">seconds</span>
+        </div>
+        <div class="actions">
+          <button id="create" class="primary" type="submit" disabled>Create slideshow</button>
+          <button id="cancel" type="button" hidden>Cancel</button>
+          <a id="download" class="button primary" hidden>Download MP4</a>
+        </div>
       </div>
     </form>
-    <p id="status" role="status"></p>
-    <a id="download" hidden>Download MP4</a>
-    <footer>Uses FFmpeg.wasm.
-      <a href="https://github.com/DovieW/slideshow-maker/releases">Engine source and license</a>
+    <div id="feedback" class="feedback">
+      <span id="status" role="status"></span>
+      <span id="result-size" hidden></span>
+      <progress id="progress" aria-label="Conversion progress" hidden></progress>
+    </div>
+    <footer>
+      <span>BUILD_MODE_DESCRIPTION</span>
+      <a href="https://github.com/DovieW/slideshow-maker/releases">FFmpeg source &amp; license</a>
     </footer>
     <noscript>Enable JavaScript to convert a video.</noscript>
   </main>
-
   <script id="engine-js" type="application/octet-stream">BUILD_ENGINE_JS</script>
   <script id="engine-wasm" type="application/octet-stream">BUILD_ENGINE_WASM</script>
   <script>

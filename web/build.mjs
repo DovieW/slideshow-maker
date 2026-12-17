@@ -39,7 +39,7 @@ await mkdir(output, { recursive: true });
 for (const offline of [false, true]) {
   const inlineScript = `'use strict';\nconst ENGINE_ASSETS = ${JSON.stringify(offline ? null : assets)};\n${worker}\n${app}`;
   const values = {
-    BUILD_MODE_DESCRIPTION: offline ? 'Works offline.' : 'Internet access is needed to download FFmpeg (about 32 MB).',
+    BUILD_MODE_DESCRIPTION: offline ? 'Works offline.' : 'The FFmpeg download requires internet access.',
     BUILD_ENGINE_JS: offline ? binaries[0].toString('base64') : '',
     BUILD_ENGINE_WASM: offline ? binaries[1].toString('base64') : '',
     BUILD_APP: inlineScript.replaceAll(/<\/script/gi, '<\\/script'),
